@@ -88,7 +88,7 @@ Enhanced DTB manipulation library providing comprehensive device tree operations
 - `dtb_extn_get_prop_values_of_node()` - Get node property values
 - `dtb_extn_get_count_of_subnodes()` - Get subnode count
 - `dtb_extn_get_subnode_names()` - Get subnode names
-- `dtb_extn_CreatDtbHashTable()` - Create DTB hash table for fast lookup
+- `dtb_extn_creat_dtb_hash_table()` - Create DTB hash table for fast lookup
 
 ##### 5. Overlay Merge (DTBExtnLib_overlay.c)
 - `dtb_extn_merge_overlay()` - Merge primary DTB and overlay DTB
