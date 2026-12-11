@@ -534,7 +534,7 @@ int dtb_extn_get_reg(dtb_extn_node_handle *node,
 int dtb_extn_get_name_index(dtb_extn_node_handle *node, const char *pname, char *tname, int *index);
 
 /**
- * dtb_extn_CreatDtbHashTable - creat a dtb hash table
+ * dtb_extn_creat_dtb_hash_table - creat a dtb hash table
  * @blob_id: current dtb blob id
  * @blob: current dtb blob address
  * note:it need extra memory store dtb hash_node ,each hash_node need 40 byte memory space
@@ -542,6 +542,37 @@ int dtb_extn_get_name_index(dtb_extn_node_handle *node, const char *pname, char 
  * returns: DTB_ERR_NOERROR (success) else error indicator
  *
  */
-int dtb_extn_CreatDtbHashTable (int blob_id, const void  *blob);
+int dtb_extn_creat_dtb_hash_table (int blob_id, const void  *blob);
+
+/*
+ * DTB hash-context transfer across firmware phase boundaries.
+ *
+ * Only the root pointers (static variables inside node.c and blob.c) need to
+ * cross a phase boundary; the linked-list nodes themselves stay in place.
+ *
+ * DTB_HASH_CTX_LEVELS and DTB_HASH_CTX_MAX_BLOB must match the compile-time
+ * constants in DTBExtnLib_node.c (hash_table_level) and the blob table
+ * (DTB_MAX_BLOB_ID).
+ */
+#define DTB_HASH_CTX_LEVELS    10
+#define DTB_HASH_CTX_MAX_BLOB  5
+
+typedef struct {
+  void        *hash_table[DTB_HASH_CTX_LEVELS]; /* blob_list_node * per level */
+  void        *phandle_cache_root;               /* phandle_to_node_cache *   */
+  const void  *dtb_blob[DTB_HASH_CTX_MAX_BLOB]; /* dtb_blob[] from blob.c    */
+} dtb_extn_hash_ctx;
+
+/* Call after dtb_extn_creat_dtb_hash_table to snapshot static roots into ctx. */
+void dtb_extn_export_hash_context (dtb_extn_hash_ctx *ctx);
+
+/* Call before first dtb_extn_get_node_handle to restore static roots. */
+void dtb_extn_import_hash_context (const dtb_extn_hash_ctx *ctx);
+
+/* Call after dtb_extn_set_blob_handle to snapshot dtb_blob[] into ctx->dtb_blob[]. */
+void dtb_extn_export_blob_context (dtb_extn_hash_ctx *ctx);
+
+/* Call before first dtb_extn_init_root_handle_for_driver_by_id to restore dtb_blob[]. */
+void dtb_extn_import_blob_context (const dtb_extn_hash_ctx *ctx);
 
 #endif  /* DTBEXTNLIB_H_ */
