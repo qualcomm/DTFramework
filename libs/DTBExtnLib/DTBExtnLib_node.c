@@ -2025,7 +2025,7 @@ print_all_dtb_nodes (
 #endif
 
 /**
- * dtb_extn_CreatDtbHashTable - creat a dtb hash table
+ * dtb_extn_creat_dtb_hash_table - creat a dtb hash table
  * @blob_id: current dtb blob id
  * @blob: current dtb blob address
  * note:it need extra memory store dtb hash_node ,each hash_node need 40 byte memory space
@@ -2034,7 +2034,7 @@ print_all_dtb_nodes (
  *
  */
 int
-dtb_extn_CreatDtbHashTable (
+dtb_extn_creat_dtb_hash_table (
   int         blob_id,
   const void  *blob
   )
@@ -2082,5 +2082,71 @@ dtb_extn_CreatDtbHashTable (
   return ret_value;
  #else
   return DTB_ERR_NOERROR;
+ #endif
+}
+
+/**
+ * dtb_extn_export_hash_context - snapshot static root pointers into ctx
+ * @ctx: caller-allocated context struct (written by this function)
+ *
+ * Copies phead_hash_node_table[] and phandle_cache_root into ctx so they can
+ * be carried across a firmware-phase boundary (e.g. via HOB).  The linked-list
+ * nodes themselves are NOT copied; they remain valid in PrePi-heap memory.
+ * dtb_blob[] is handled by dtb_extn_export_blob_context() in DTBExtnLib_blob.c.
+ */
+void
+dtb_extn_export_hash_context (
+  dtb_extn_hash_ctx  *ctx
+  )
+{
+  int  i;
+
+  if (ctx == NULL) {
+    return;
+  }
+
+ #ifdef ENABLE_HASH_FOR_DTB
+  for (i = 0; i < hash_table_level; i++) {
+    ctx->hash_table[i] = phead_hash_node_table[i];
+  }
+
+  ctx->phandle_cache_root = phandle_cache_root;
+ #else
+  for (i = 0; i < DTB_HASH_CTX_LEVELS; i++) {
+    ctx->hash_table[i] = NULL;
+  }
+
+  ctx->phandle_cache_root = NULL;
+ #endif
+}
+
+/**
+ * dtb_extn_import_hash_context - restore static root pointers from ctx
+ * @ctx: context previously filled by dtb_extn_export_hash_context()
+ *
+ * Writes phead_hash_node_table[] and phandle_cache_root from ctx so that
+ * subsequent dtb_extn_get_node_handle() calls hit the pre-built hash table
+ * instead of falling through to a linear search.  Call once, before the first
+ * dtb_extn_get_node_handle() in the new firmware phase.
+ */
+void
+dtb_extn_import_hash_context (
+  const dtb_extn_hash_ctx  *ctx
+  )
+{
+  int  i;
+
+  if (ctx == NULL) {
+    return;
+  }
+
+ #ifdef ENABLE_HASH_FOR_DTB
+  for (i = 0; i < hash_table_level; i++) {
+    phead_hash_node_table[i] = ctx->hash_table[i];
+  }
+
+  phandle_cache_root = ctx->phandle_cache_root;
+ #else
+  (void)ctx;
  #endif
 }
