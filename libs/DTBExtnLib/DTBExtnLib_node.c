@@ -2134,13 +2134,13 @@ dtb_extn_import_hash_context (
   const dtb_extn_hash_ctx  *ctx
   )
 {
-  int  i;
 
   if (ctx == NULL) {
     return;
   }
 
  #ifdef ENABLE_HASH_FOR_DTB
+  int  i;
   for (i = 0; i < hash_table_level; i++) {
     phead_hash_node_table[i] = ctx->hash_table[i];
   }
